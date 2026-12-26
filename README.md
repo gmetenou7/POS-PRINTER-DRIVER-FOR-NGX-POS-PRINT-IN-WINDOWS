@@ -45,7 +45,7 @@ Print Bridge résout ces trois problèmes en s'intercalant entre le navigateur e
             Imprimantes thermiques
 ```
 
-## État actuel, v1.0
+## État actuel, v1.1
 
 Toutes les phases sont livrées. L'agent supporte cinq canaux de communication en parallèle, identifie automatiquement les imprimantes thermiques, et expose une API stable côté navigateur en HTTP et HTTPS.
 
@@ -89,6 +89,9 @@ Toutes les phases sont livrées. L'agent supporte cinq canaux de communication e
 
 - **Windows 10 ou 11** (64-bit ou ARM64), pour le service, l'installeur et l'icône de zone de
   notification. C'est le parcours complet, et celui que décrit le reste de cette page.
+- **Windows 7, 8 et 8.1 ne sont pas pris en charge**, ni les Windows 32 bits : l'agent est écrit en
+  Go, qui exige Windows 10 (ou Windows Server 2016) depuis sa version 1.21, et l'installeur publié
+  est en 64 bits.
 - **Linux ou macOS** conviennent aussi, avec CUPS, présent par défaut sur les deux. L'agent s'y
   lance à la main ou en service du système ; il n'y a ni installeur ni icône de zone de
   notification, l'API et le comportement sont les mêmes.
@@ -101,7 +104,8 @@ Toutes les phases sont livrées. L'agent supporte cinq canaux de communication e
 **Option A, Installeur single-EXE (le plus simple)**
 
 1. Télécharger `PrintBridge-Setup-X.Y.Z.exe` depuis les [releases](https://github.com/gmetenou7/POS-PRINTER-DRIVER-FOR-NGX-POS-PRINT-IN-WINDOWS/releases)
-   (version actuelle : [1.0.4](https://github.com/gmetenou7/POS-PRINTER-DRIVER-FOR-NGX-POS-PRINT-IN-WINDOWS/releases/tag/v1.0.4), publiée en pré-version non signée)
+   (version actuelle : [1.1.0](https://github.com/gmetenou7/POS-PRINTER-DRIVER-FOR-NGX-POS-PRINT-IN-WINDOWS/releases/tag/v1.1.0), publiée en pré-version non signée).
+   Les versions sont publiées uniquement sur cette page
 2. **Double-cliquer** dessus → UAC apparaît → accepter
 3. Suivre la fenêtre de progression (~5 secondes)
 
@@ -110,6 +114,11 @@ affiche « Windows a protégé votre ordinateur », cliquer sur **Informations c
 **Exécuter quand même**. Si **Smart App Control** le bloque, il faut le désactiver sur le poste
 (Sécurité Windows → Contrôle des applications et du navigateur), ce que Windows ne permet en
 général pas d'annuler sans réinstaller le système.
+
+**Mettre à jour depuis la 1.0.4.** Lancer le nouvel installeur par-dessus l'ancien : il arrête le
+service, remplace les binaires et redémarre. À partir de la 1.1.0, l'agent n'obéit qu'aux sites
+autorisés et associés : la page doit utiliser ngx-pos-print 1.3.0 ou plus récent, et un site absent
+de la liste par défaut doit être ajouté (voir ci-dessous).
 
 **Option B, Archive ZIP**
 
@@ -154,7 +163,7 @@ go build -ldflags "-H=windowsgui" -o bin\print-bridge-tray.exe .\cmd\tray
 .\bin\print-bridge.exe
 
 # Produire un ZIP + setup.exe de release stripped (non signes, pour tester)
-.\installer\release.ps1 -Version 1.0.4
+.\installer\release.ps1 -Version 1.1.0
 ```
 
 Une release construite ainsi n'est **pas signée** : Smart App Control la bloque, et SmartScreen
@@ -576,7 +585,7 @@ print-bridge.exe -data <dossier> -no-https -parent-pid <pid de l'application>
 - `-parent-pid` arrête l'agent quand l'application se termine, plantage compris. Windows ne tue
   pas les enfants d'un processus mort, et un agent orphelin garderait le port.
 
-`GET /health` rend la version de l'agent (`"version": "1.0.4"`, ou `"dev"` pour une compilation
+`GET /health` rend la version de l'agent (`"version": "1.1.0"`, ou `"dev"` pour une compilation
 locale), ce qui permet à l'application de savoir s'il faut le mettre à jour. Le workflow de
 release publie aussi l'agent seul, `print-bridge.exe`, à côté de l'installeur.
 
@@ -613,8 +622,8 @@ qu'une empreinte.
 ### Publier une version
 
 ```powershell
-git tag v1.0.4
-git push origin v1.0.4
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 Le workflow compile, fait signer, vérifie chaque signature et publie la release. Tant que SignPath
@@ -622,7 +631,7 @@ n'est pas configuré (secret `SIGNPATH_API_TOKEN` et variable `SIGNPATH_ORGANIZA
 il construit les livrables, les dépose en artefact et les publie en **pré-release non signée** :
 l'installeur, l'archive ZIP et l'agent seul restent téléchargeables depuis la page des releases,
 et la mention « pré-release » rappelle qu'ils ne sont pas signés. Dès que SignPath est
-configuré, le même tag produit une release normale, signée. C'est ainsi qu'a été publiée la 1.0.4.
+configuré, le même tag produit une release normale, signée. C'est ainsi qu'ont été publiées la 1.0.4 et la 1.1.0.
 
 Les configurations d'artefacts à déclarer dans SignPath sont dans
 [`.signpath/artifact-configurations/`](.signpath/artifact-configurations/) : `binaries` et
